@@ -1,0 +1,36 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    /**
+     * Run the migrations.
+     */
+    public function up(): void
+    {
+        Schema::create('shop_orders', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('customer_id')->constrained('shop_customers')->onDelete('cascade');
+            $table->string('order_code')->unique();
+            $table->decimal('total_amount', 10, 2);
+            $table->enum('status', ['pending', 'confirmed', 'shipped', 'delivered', 'cancelled'])->default('pending');
+            $table->text('shipping_address')->nullable();
+            $table->text('billing_address')->nullable();
+            $table->enum('payment_method', ['cash', 'card', 'transfer'])->default('cash');
+            $table->text('notes')->nullable();
+            $table->softDeletes();
+            $table->timestamps();
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     */
+    public function down(): void
+    {
+        Schema::dropIfExists('shop_orders');
+    }
+};
